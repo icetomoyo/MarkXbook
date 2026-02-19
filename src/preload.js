@@ -10,6 +10,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
     // 读取文件
     readFile: (filePath) => ipcRenderer.invoke('file:read', filePath),
     
+    // 确认对话框
+    showConfirmDialog: (title, message) => ipcRenderer.invoke('dialog:showConfirm', title, message),
+    
     // 菜单事件监听
     onMenuNew: (callback) => ipcRenderer.on('menu-new', callback),
     onMenuOpen: (callback) => ipcRenderer.on('menu-open', callback),

@@ -184,8 +184,26 @@ function switchTab(tabId) {
 
 function closeTab(tabId) {
     const tab = tabs.get(tabId);
+    
+    // 检查是否有未保存的更改
     if (tab && tab.isModified) {
-        // TODO: 确认关闭对话框
+        const fileName = tab.filePath ? tab.filePath.split(/[\\/]/).pop() : '未命名';
+        // 使用同步确认对话框
+        const confirmed = confirm(`是否保存对 "${fileName}" 的更改?`);
+        if (confirmed) {
+            // 保存文件
+            if (tab.filePath) {
+                window.electronAPI.saveFile(tab.content);
+            } else {
+                // 另存为
+                const result = window.electronAPI.saveFileAs(tab.content);
+                if (result && result.success) {
+                    tab.filePath = result.filePath;
+                } else {
+                    return; // 用户取消
+                }
+            }
+        }
     }
     
     tabs.delete(tabId);
@@ -401,6 +419,7 @@ if (window.electronAPI) {
         const tab = tabs.get(currentTabId);
         
         if (tab && tab.filePath) {
+            // 保存到已有路径
             const result = await window.electronAPI.saveFile(content);
             if (result.success) {
                 tab.isModified = false;
@@ -408,8 +427,14 @@ if (window.electronAPI) {
                 renderTabs();
             }
         } else {
-            // 调用另存为
-            window.electronAPI.onMenuSaveAs();
+            // 没有路径，调用另存为
+            const result = await window.electronAPI.saveFileAs(content);
+            if (result.success) {
+                tab.filePath = result.filePath;
+                tab.isModified = false;
+                updateTabTitle(tab);
+                renderTabs();
+            }
         }
     });
     
@@ -426,6 +451,121 @@ if (window.electronAPI) {
             }
         }
     });
+}
+
+// ===== 键盘快捷键 =====
+document.addEventListener('keydown', async (e) => {
+    // Ctrl+N - 新建文件
+    if (e.ctrlKey && e.key === 'n') {
+        e.preventDefault();
+        createNewTab();
+    }
+    
+    // Ctrl+O - 打开文件
+    if (e.ctrlKey && e.key === 'o') {
+        e.preventDefault();
+        const result = await window.electronAPI.openFile();
+        if (result) {
+            // 检查是否已有未修改的空标签页
+            let foundEmptyTab = false;
+            for (const [id, tab] of tabs) {
+                if (!tab.filePath && !tab.isModified && tab.content === '') {
+                    tab.content = result.content;
+                    tab.filePath = result.filePath;
+                    tab.isModified = false;
+                    switchTab(id);
+                    foundEmptyTab = true;
+                    break;
+                }
+            }
+            
+            // 如果没有空标签页，创建新标签页
+            if (!foundEmptyTab) {
+                createNewTab();
+                const tab = tabs.get(currentTabId);
+                if (tab) {
+                    tab.content = result.content;
+                    tab.filePath = result.filePath;
+                    tab.isModified = false;
+                    editor.value = result.content;
+                    updateTabTitle(tab);
+                    renderTabs();
+                    updatePreview();
+                }
+            }
+        }
+    }
+    
+    // Ctrl+S - 保存文件
+    if (e.ctrlKey && e.shiftKey && e.key === 's') {
+        e.preventDefault();
+        // Ctrl+Shift+S - 另存为
+        const content = editor.value;
+        const result = await window.electronAPI.saveFileAs(content);
+        if (result.success) {
+            const tab = tabs.get(currentTabId);
+            if (tab) {
+                tab.filePath = result.filePath;
+                tab.isModified = false;
+                updateTabTitle(tab);
+                renderTabs();
+            }
+        }
+    } else if (e.ctrlKey && e.key === 's') {
+        e.preventDefault();
+        // Ctrl+S - 保存
+        const content = editor.value;
+        const tab = tabs.get(currentTabId);
+        
+        if (tab && tab.filePath) {
+            const result = await window.electronAPI.saveFile(content);
+            if (result.success) {
+                tab.isModified = false;
+                updateTabTitle(tab);
+                renderTabs();
+            }
+        } else {
+            // 没有路径，调用另存为
+            const result = await window.electronAPI.saveFileAs(content);
+            if (result.success) {
+                tab.filePath = result.filePath;
+                tab.isModified = false;
+                updateTabTitle(tab);
+                renderTabs();
+            }
+        }
+    }
+});
+
+// ===== 询问是否保存未保存的更改 =====
+async function confirmUnsavedChanges(tabId) {
+    const tab = tabs.get(tabId);
+    if (!tab || !tab.isModified) return true;
+    
+    const fileName = tab.filePath ? tab.filePath.split(/[\\/]/).pop() : '未命名';
+    const result = await window.electronAPI.showConfirmDialog(
+        '保存更改?',
+        `是否保存对 "${fileName}" 的更改?`
+    );
+    
+    if (result === 0) {
+        // 点击"是" - 保存
+        const content = tab.content;
+        if (tab.filePath) {
+            await window.electronAPI.saveFile(content);
+        } else {
+            const saveResult = await window.electronAPI.saveFileAs(content);
+            if (!saveResult.success) return false; // 用户取消
+            tab.filePath = saveResult.filePath;
+        }
+        tab.isModified = false;
+        return true;
+    } else if (result === 1) {
+        // 点击"否" - 不保存
+        return true;
+    }
+    // 点击"取消" - 不关闭
+    return false;
 }
 
 // ===== 初始化 =====

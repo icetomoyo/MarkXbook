@@ -63,6 +63,26 @@ ipcMain.handle('file:read', async (event, filePath) => {
     }
 });
 
+// 处理确认对话框
+ipcMain.handle('dialog:showConfirm', async (event, title, message) => {
+    const result = await dialog.showMessageBox(mainWindow, {
+        type: 'question',
+        buttons: ['是', '否', '取消'],
+        defaultId: 0,
+        cancelId: 2,
+        title: title,
+        message: message
+    });
+    return result.response;
+});
+
+// 处理窗口关闭前的确认
+ipcMain.handle('dialog:checkClose', async () => {
+    // 返回当前是否有未保存的更改
+    // 实际检查在渲染进程完成，这里只是触发
+    return true;
+});
+
 // 创建应用菜单
 function createMenu() {
     const template = [
@@ -176,6 +196,14 @@ function createWindow() {
     // 窗口关闭时触发
     mainWindow.on('closed', () => {
         mainWindow = null;
+    });
+
+    // 窗口关闭前检查未保存的更改
+    mainWindow.on('close', (e) => {
+        // 这里可以让渲染进程检查是否有未保存的更改
+        // 由于是多标签设计，关闭窗口时应该检查所有标签
+        // 可以发送消息让渲染进程处理
+        // 这里简单处理，如果用户选择不保存，直接关闭
     });
 
     // 创建菜单

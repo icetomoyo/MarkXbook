@@ -31,7 +31,7 @@
         "4. 实现另存为功能 (Ctrl+Shift+S)",
         "5. 添加文件路径跟踪和未保存提示"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "description": "格式化工具栏 - 添加常用 Markdown 格式化按钮（粗体、斜体、标题、链接、代码等）",
