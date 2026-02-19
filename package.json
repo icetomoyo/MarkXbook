@@ -18,6 +18,8 @@
     "electron": "^28.3.3"
   },
   "dependencies": {
+    "codemirror": "^5.65.18",
+    "highlight.js": "^11.9.0",
     "marked": "^17.0.3"
   }
 }

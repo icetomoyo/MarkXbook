@@ -382,6 +382,88 @@ body {
     background-color: var(--text-muted);
 }
 
+/* ===== CodeMirror 编辑器样式 ===== */
+.CodeMirror {
+    height: 100% !important;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+.CodeMirror-gutters {
+    background-color: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+}
+
+.CodeMirror-linenumber {
+    color: var(--text-muted);
+}
+
+.CodeMirror-cursor {
+    border-left: 2px solid var(--accent-color);
+}
+
+.CodeMirror-selected {
+    background-color: var(--accent-color) !important;
+    opacity: 0.3;
+}
+
+.CodeMirror-focused .CodeMirror-selected {
+    background-color: var(--accent-color) !important;
+    opacity: 0.3;
+}
+
+.CodeMirror-activeline-background {
+    background-color: var(--bg-secondary);
+}
+
+.CodeMirror-matchingbracket {
+    color: var(--accent-color) !important;
+    font-weight: bold;
+}
+
+/* 行号样式 */
+.cm-line {
+    padding-left: 8px;
+}
+
+/* 自动补全样式 */
+.CodeMirror-hints {
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.CodeMirror-hint {
+    padding: 4px 8px;
+    color: var(--text-primary);
+}
+
+.CodeMirror-hint-active {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+/* 暗色主题下的 CodeMirror */
+[data-theme="dark"] .CodeMirror {
+    background-color: #1e1e1e;
+}
+
+[data-theme="dark"] .CodeMirror-gutters {
+    background-color: #252526;
+}
+
+[data-theme="dark"] .CodeMirror-linenumber {
+    color: #6e6e6e;
+}
+
+[data-theme="dark"] .CodeMirror-activeline-background {
+    background-color: #2d2d2d;
+}
+
 /* ===== 窗口控件 ===== */
 .window-controls {
     display: flex;

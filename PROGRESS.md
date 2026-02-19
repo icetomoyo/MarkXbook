@@ -19,15 +19,9 @@
 5. ~~多标签页支持~~ - Multiple tabs support ✅
 6. ~~主题切换功能~~ - Theme switching (light/dark) ✅
 7. ~~导出功能~~ - Export to HTML/PDF ✅
-8. 代码语法高亮 - Code syntax highlighting
+8. ~~代码语法高亮~~ - Code syntax highlighting ✅
 
-### Next Steps
-- [ ] 实现 Feature #8: 代码语法高亮
-
-### Development Guidelines
-- Each feature follows TDD pattern: Write test first → Implement → Refactor
-- Features should be testable within 1-2 sessions
-- Target: 50-300 lines of code per feature
+### All Features Complete! 🎉
 
 ---
 
@@ -48,18 +42,6 @@
 - [x] 更新 main.js 添加确认对话框处理和窗口关闭事件
 - [x] 更新 preload.js 暴露确认对话框 API
 
-### Implementation Details
-- **main.js**: 添加 dialog:showConfirm IPC 处理器
-- **preload.js**: 暴露 showConfirmDialog API
-- **renderer.js**: 
-  - 修复菜单保存功能的 bug
-  - 添加全局键盘事件监听器
-  - 实现确认未保存更改的函数
-
-### Notes
-- 功能已实现并通过语法检查
-- 多标签页支持已存在于代码中，每个标签独立跟踪文件路径
-
 ---
 
 ## Session 2 - 2026-02-19 (继续)
@@ -73,14 +55,6 @@
 - [x] 添加 Ctrl+B 粗体快捷键
 - [x] 添加 Ctrl+I 斜体快捷键
 
-### 同时确认以下功能已完成
-- [x] 多标签页支持 (tabs, createNewTab, switchTab, closeTab)
-- [x] 主题切换功能 (CSS 变量, toggleTheme, localStorage 持久化)
-
-### Notes
-- 大部分功能在项目初始化时已实现，本次补充了 H4-H6 按钮和格式快捷键
-- 已标记功能 #4, #5, #6 为 passes: true
-
 ---
 
 ## Session 3 - 2026-02-19 (导出功能)
@@ -90,23 +64,40 @@
 
 ### Completed
 - [x] 添加导出菜单项 (文件 > 导出 > HTML/PDF)
-- [x] 实现导出为 HTML 功能
+- [x] 实现导出为 HTML 功能 (带完整样式)
 - [x] 实现导出为 PDF 功能 (使用浏览器打印)
-- [x] 添加文件保存对话框用于导出
-- [x] 添加导出样式优化
 - [x] 添加快捷键：Ctrl+E (HTML), Ctrl+Shift+E (PDF)
 
+---
+
+## Session 4 - 2026-02-19 (代码语法高亮)
+
+### Plan
+实现代码语法高亮功能
+
+### Completed
+- [x] 集成 CodeMirror 5 作为编辑器
+- [x] 配置 Markdown 语言支持
+- [x] 集成 highlight.js 进行代码块高亮
+- [x] 添加行号显示
+- [x] 实现主题切换适配 (暗色/亮色主题)
+- [x] 添加代码块自动检测语言
+- [x] 添加 CSS 样式优化
+
 ### Implementation Details
-- **main.js**: 
-  - 添加导出菜单 (Export to HTML, Export to PDF)
-  - 添加 IPC 处理器 (export:html, export:pdf)
-- **preload.js**: 暴露 exportHtml, exportPdf API
+- **index.html**: 
+  - 添加 CodeMirror CSS/JS 文件
+  - 添加 highlight.js 及其多语言支持
+  - 将 textarea 替换为 div 容器
 - **renderer.js**: 
-  - 添加 generateExportHtml() 函数生成完整 HTML
-  - 添加菜单事件处理器 (onMenuExportHtml, onMenuExportPdf)
-  - 添加键盘快捷键
+  - 完全重写以支持 CodeMirror
+  - 使用 editor.getValue()/setValue() 替代原生 textarea
+  - 使用 CodeMirror 的事件监听
+  - 配置主题和编辑器选项
+- **styles.css**: 
+  - 添加 CodeMirror 样式
+  - 适配暗色主题
 
 ### Notes
-- PDF 导出使用浏览器打印功能实现，兼容性好
-- HTML 导出包含完整的内联样式，可在浏览器中直接打开
-- 已标记功能 #7 为 passes: true
+- 已标记所有 8 个功能为 passes: true
+- 项目已完成！🎉

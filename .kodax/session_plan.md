@@ -1,29 +1,30 @@
 # Session Plan
 
 **Date**: 2026-02-19
-**Feature**: 导出功能 - 支持将 Markdown 导出为 HTML 和 PDF 格式
+**Feature**: 代码语法高亮 - 在编辑器中实现代码块的语法高亮，提升代码阅读体验
 
 ## Understanding
-This feature adds export capabilities to the MarkXbook Markdown editor:
-- Export to HTML with proper styling
-- Export to PDF using pdfmake library
+This feature replaces the basic textarea with CodeMirror editor to provide:
+- Syntax highlighting in the editor
+- Line numbers
+- Code folding
+- Better editing experience
 
 ## Approach
-1. Add export menu items in main.js (Export to HTML, Export to PDF)
-2. Add IPC handlers in main.js for export functionality
-3. Add export APIs in preload.js
-4. Implement export functions in renderer.js
-5. Add export styles for HTML output
+1. Download and integrate CodeMirror library
+2. Replace textarea with CodeMirror editor
+3. Configure Markdown mode
+4. Add code syntax highlighting
+5. Update preview to use highlight.js for code blocks
 
 ## Steps
-1. Add export menu items in main.js
-2. Add IPC handlers in main.js for file export
-3. Add export APIs in preload.js
-4. Implement HTML export in renderer.js
-5. Implement PDF export in renderer.js
-6. Add styles for exported HTML
+1. Download CodeMirror files (css, js)
+2. Update index.html to include CodeMirror
+3. Update renderer.js to initialize CodeMirror
+4. Add highlight.js for code block highlighting in preview
+5. Test the integration
 
 ## Considerations
-- Need to include pdfmake library
-- HTML export should include embedded styles
-- PDF export should maintain formatting
+- Need to maintain all existing functionality
+- CodeMirror should work with multi-tab support
+- Preserve keyboard shortcuts
