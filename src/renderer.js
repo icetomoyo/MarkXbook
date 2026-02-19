@@ -53,6 +53,134 @@ function parseMarkdown(text) {
     }
 }
 
+// ===== 生成导出的 HTML =====
+function generateExportHtml(title, htmlContent) {
+    return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${title}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            font-size: 16px;
+            line-height: 1.8;
+            color: #333333;
+            background-color: #ffffff;
+            padding: 40px 60px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 2em;
+            margin: 1em 0 0.5em;
+            padding-bottom: 0.3em;
+            border-bottom: 2px solid #e8e8e8;
+        }
+        h2 {
+            font-size: 1.5em;
+            margin: 1.2em 0 0.5em;
+            padding-bottom: 0.3em;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        h3 {
+            font-size: 1.25em;
+            margin: 1em 0 0.5em;
+        }
+        h4, h5, h6 {
+            margin: 1em 0 0.5em;
+        }
+        p {
+            margin: 1em 0;
+        }
+        a {
+            color: #2196F3;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        pre {
+            background-color: #f4f4f4;
+            padding: 16px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 1em 0;
+        }
+        pre code {
+            background: none;
+            padding: 0;
+        }
+        blockquote {
+            border-left: 4px solid #ddd;
+            padding-left: 16px;
+            margin: 1em 0;
+            color: #666666;
+        }
+        ul, ol {
+            padding-left: 2em;
+            margin: 1em 0;
+        }
+        li {
+            margin: 0.25em 0;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #e8e8e8;
+            margin: 2em 0;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1em 0;
+        }
+        th, td {
+            border: 1px solid #e8e8e8;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f5f5f5;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+        .markdown-body {
+            word-wrap: break-word;
+        }
+        @media print {
+            body {
+                padding: 20px;
+            }
+            pre {
+                white-space: pre-wrap;
+                word-wrap: break-word;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="markdown-body">
+        ${htmlContent}
+    </div>
+</body>
+</html>`;
+}
+
 // ===== 更新预览 =====
 function updatePreview() {
     const content = editor.value;
@@ -460,6 +588,50 @@ if (window.electronAPI) {
             }
         }
     });
+    
+    // ===== 导出功能 =====
+    
+    // 导出为 HTML
+    window.electronAPI.onMenuExportHtml(async () => {
+        const markdownContent = editor.value;
+        const htmlContent = parseMarkdown(markdownContent);
+        const tab = tabs.get(currentTabId);
+        const fileName = tab && tab.filePath ? tab.filePath.split(/[\\/]/).pop() : '未命名';
+        
+        // 生成带样式的 HTML
+        const fullHtml = generateExportHtml(fileName, htmlContent);
+        
+        const result = await window.electronAPI.exportHtml(fullHtml, fileName);
+        if (result.success) {
+            console.log('HTML 导出成功:', result.filePath);
+        }
+    });
+    
+    // 导出为 PDF
+    window.electronAPI.onMenuExportPdf(async () => {
+        const markdownContent = editor.value;
+        const htmlContent = parseMarkdown(markdownContent);
+        const tab = tabs.get(currentTabId);
+        const fileName = tab && tab.filePath ? tab.filePath.split(/[\\/]/).pop() : '未命名';
+        
+        // 使用浏览器打印功能导出 PDF
+        // 首先创建一个打印窗口
+        const printWindow = window.open('', '_blank');
+        if (printWindow) {
+            const fullHtml = generateExportHtml(fileName, htmlContent);
+            printWindow.document.write(fullHtml);
+            printWindow.document.close();
+            
+            // 等待内容加载完成后打印
+            printWindow.onload = () => {
+                printWindow.print();
+                // 打印完成后关闭窗口
+                setTimeout(() => {
+                    printWindow.close();
+                }, 1000);
+            };
+        }
+    });
 }
 
 // ===== 键盘快捷键 =====
@@ -555,6 +727,43 @@ document.addEventListener('keydown', async (e) => {
     if (e.ctrlKey && e.key === 'i') {
         e.preventDefault();
         insertFormat('*', '*');
+    }
+    
+    // Ctrl+E - 导出 HTML
+    if (e.ctrlKey && e.shiftKey && e.key === 'e') {
+        e.preventDefault();
+        // Ctrl+Shift+E - 导出 PDF
+        const markdownContent = editor.value;
+        const htmlContent = parseMarkdown(markdownContent);
+        const tab = tabs.get(currentTabId);
+        const fileName = tab && tab.filePath ? tab.filePath.split(/[\\/]/).pop() : '未命名';
+        
+        const printWindow = window.open('', '_blank');
+        if (printWindow) {
+            const fullHtml = generateExportHtml(fileName, htmlContent);
+            printWindow.document.write(fullHtml);
+            printWindow.document.close();
+            
+            printWindow.onload = () => {
+                printWindow.print();
+                setTimeout(() => {
+                    printWindow.close();
+                }, 1000);
+            };
+        }
+    } else if (e.ctrlKey && e.key === 'e') {
+        e.preventDefault();
+        // Ctrl+E - 导出 HTML
+        const markdownContent = editor.value;
+        const htmlContent = parseMarkdown(markdownContent);
+        const tab = tabs.get(currentTabId);
+        const fileName = tab && tab.filePath ? tab.filePath.split(/[\\/]/).pop() : '未命名';
+        
+        const fullHtml = generateExportHtml(fileName, htmlContent);
+        const result = await window.electronAPI.exportHtml(fullHtml, fileName);
+        if (result.success) {
+            console.log('HTML 导出成功:', result.filePath);
+        }
     }
 });
 

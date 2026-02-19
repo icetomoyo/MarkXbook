@@ -78,9 +78,56 @@ ipcMain.handle('dialog:showConfirm', async (event, title, message) => {
 
 // 处理窗口关闭前的确认
 ipcMain.handle('dialog:checkClose', async () => {
-    // 返回当前是否有未保存的更改
-    // 实际检查在渲染进程完成，这里只是触发
+    // 返回的更改
+   当前是否有未保存 // 实际检查在渲染进程完成，这里只是触发
     return true;
+});
+
+// 处理导出为 HTML
+ipcMain.handle('export:html', async (event, htmlContent, defaultFileName) => {
+    const result = await dialog.showSaveDialog(mainWindow, {
+        defaultPath: defaultFileName.replace(/\.md$/, '.html'),
+        filters: [
+            { name: 'HTML', extensions: ['html'] }
+        ]
+    });
+
+    if (!result.canceled && result.filePath) {
+        try {
+            fs.writeFileSync(result.filePath, htmlContent, 'utf-8');
+            return { success: true, filePath: result.filePath };
+        } catch (error) {
+            return { success: false, error: error.message };
+        }
+    }
+    return { success: false };
+});
+
+// 处理导出为 PDF
+ipcMain.handle('export:pdf', async (event, pdfContent, defaultFileName) => {
+    const result = await dialog.showSaveDialog(mainWindow, {
+        defaultPath: defaultFileName.replace(/\.md$/, '.pdf'),
+        filters: [
+            { name: 'PDF', extensions: ['pdf'] }
+        ]
+    });
+
+    if (!result.canceled && result.filePath) {
+        try {
+            // pdfContent 应该是 Buffer
+            if (Buffer.isBuffer(pdfContent)) {
+                fs.writeFileSync(result.filePath, pdfContent);
+            } else {
+                // 如果是 base64 字符串
+                const buffer = Buffer.from(pdfContent, 'base64');
+                fs.writeFileSync(result.filePath, buffer);
+            }
+            return { success: true, filePath: result.filePath };
+        } catch (error) {
+            return { success: false, error: error.message };
+        }
+    }
+    return { success: false };
 });
 
 // 创建应用菜单
@@ -116,6 +163,26 @@ function createMenu() {
                     click: () => {
                         mainWindow.webContents.send('menu-save-as');
                     }
+                },
+                { type: 'separator' },
+                {
+                    label: '导出',
+                    submenu: [
+                        {
+                            label: '导出为 HTML',
+                            accelerator: 'CmdOrCtrl+E',
+                            click: () => {
+                                mainWindow.webContents.send('menu-export-html');
+                            }
+                        },
+                        {
+                            label: '导出为 PDF',
+                            accelerator: 'CmdOrCtrl+Shift+E',
+                            click: () => {
+                                mainWindow.webContents.send('menu-export-pdf');
+                            }
+                        }
+                    ]
                 },
                 { type: 'separator' },
                 {

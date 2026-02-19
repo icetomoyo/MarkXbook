@@ -10,6 +10,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
     // 读取文件
     readFile: (filePath) => ipcRenderer.invoke('file:read', filePath),
     
+    // 导出功能
+    exportHtml: (htmlContent, fileName) => ipcRenderer.invoke('export:html', htmlContent, fileName),
+    exportPdf: (pdfContent, fileName) => ipcRenderer.invoke('export:pdf', pdfContent, fileName),
+    
     // 确认对话框
     showConfirmDialog: (title, message) => ipcRenderer.invoke('dialog:showConfirm', title, message),
     
@@ -18,6 +22,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     onMenuOpen: (callback) => ipcRenderer.on('menu-open', callback),
     onMenuSave: (callback) => ipcRenderer.on('menu-save', callback),
     onMenuSaveAs: (callback) => ipcRenderer.on('menu-save-as', callback),
+    onMenuExportHtml: (callback) => ipcRenderer.on('menu-export-html', callback),
+    onMenuExportPdf: (callback) => ipcRenderer.on('menu-export-pdf', callback),
     
     // 移除监听器
     removeAllListeners: (channel) => ipcRenderer.removeAllListeners(channel)

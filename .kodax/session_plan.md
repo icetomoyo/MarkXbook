@@ -1,39 +1,29 @@
 # Session Plan
 
 **Date**: 2026-02-19
-**Feature**: 文件操作功能 - 支持新建、打开、保存文件，实现 .md 文件的读取和写入
+**Feature**: 导出功能 - 支持将 Markdown 导出为 HTML 和 PDF 格式
 
 ## Understanding
-This feature implements file operations in the MarkXbook Markdown editor:
-- New file (Ctrl+N) - Create a new empty tab
-- Open file (Ctrl+O) - Open file dialog and load .md file
-- Save file (Ctrl+S) - Save to existing path or prompt for save as
-- Save As (Ctrl+Shift+S) - Save to a new path
-- Track file path and show unsaved indicator (•)
-
-## Current Issues Found
-1. Bug in renderer.js: `window.electronAPI.onMenuSaveAs()` is incorrect - should call `saveFileAs()` directly
-2. Keyboard shortcuts for file operations not implemented
-3. Unsaved changes warning not implemented when closing tabs or app
+This feature adds export capabilities to the MarkXbook Markdown editor:
+- Export to HTML with proper styling
+- Export to PDF using pdfmake library
 
 ## Approach
-1. Fix the save function bug in renderer.js
-2. Add keyboard event listeners for Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S
-3. Add IPC handler for close confirmation dialog
-4. Add close handler to main process for unsaved changes
+1. Add export menu items in main.js (Export to HTML, Export to PDF)
+2. Add IPC handlers in main.js for export functionality
+3. Add export APIs in preload.js
+4. Implement export functions in renderer.js
+5. Add export styles for HTML output
 
 ## Steps
-1. Fix bug: Replace incorrect `onMenuSaveAs()` call with proper `saveFileAs()` call
-2. Add keyboard shortcuts in renderer.js
-3. Add dialog:showConfirm in main.js for unsaved changes
-4. Add window close handler in main.js
-5. Test the feature end-to-end
+1. Add export menu items in main.js
+2. Add IPC handlers in main.js for file export
+3. Add export APIs in preload.js
+4. Implement HTML export in renderer.js
+5. Implement PDF export in renderer.js
+6. Add styles for exported HTML
 
 ## Considerations
-- Need to handle multiple tabs with different file paths
-- Must check if content is modified before allowing close
-- Use native dialog for confirmation
-
-## Risks
-- The current implementation uses per-window currentFilePath, but tabs need per-tab file path
-- Already partially addressed in renderer.js with tab.filePath
+- Need to include pdfmake library
+- HTML export should include embedded styles
+- PDF export should maintain formatting
