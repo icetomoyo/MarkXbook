@@ -13,7 +13,7 @@
 
 ### Features Planned (8 total)
 1. ~~基础编辑器界面~~ - Basic editor UI with menu and text editing ✅
-2. Markdown 实时预览 - Live Markdown preview with syntax rendering
+2. ~~Markdown 实时预览~~ - Live Markdown preview with syntax rendering ✅
 3. 文件操作功能 - File operations (new, open, save, save as)
 4. 格式化工具栏 - Formatting toolbar
 5. 多标签页支持 - Multiple tabs support
@@ -22,7 +22,7 @@
 8. 代码语法高亮 - Code syntax highlighting
 
 ### Next Steps
-- [ ] 实现 Feature #2: Markdown 实时预览
+- [ ] 实现 Feature #3: 文件操作功能
 
 ### Development Guidelines
 - Each feature follows TDD pattern: Write test first → Implement → Refactor

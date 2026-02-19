@@ -20,7 +20,7 @@
         "4. 实现输入实时更新预览",
         "5. 添加基本 CSS 样式到渲染的 HTML"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "description": "文件操作功能 - 支持新建、打开、保存文件，实现 .md 文件的读取和写入",

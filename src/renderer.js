@@ -1,9 +1,18 @@
 // ===== MarkXbook 渲染进程脚本 =====
 
+// marked 库已通过 script 标签加载到全局作用域
+
+// 配置 marked 选项
+marked.setOptions({
+    gfm: true,  // GitHub 风格 Markdown
+    breaks: true  // 允许换行
+});
+
 // DOM 元素
 const editor = document.getElementById('editor');
 const preview = document.getElementById('preview');
 const previewPane = document.getElementById('previewPane');
+const editorPane = document.getElementById('editorPane');
 const editorContainer = document.getElementById('editorContainer');
 const tabBar = document.getElementById('tabBar');
 const tabAdd = document.getElementById('tabAdd');
@@ -21,6 +30,8 @@ let currentTabId = 1;
 let tabs = new Map();
 let previewVisible = true;
 let isDarkTheme = false;
+let isEditorScrolling = false;
+let isPreviewScrolling = false;
 
 // 初始化默认标签页
 tabs.set(1, {
@@ -31,88 +42,15 @@ tabs.set(1, {
     isModified: false
 });
 
-// ===== 简单的 Markdown 解析器 =====
+// ===== 使用 marked.js 解析 Markdown =====
 function parseMarkdown(text) {
     if (!text) return '';
-    
-    let html = text
-        // 转义 HTML 特殊字符
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        
-        // 代码块 (先处理代码块，避免其他规则干扰)
-        .replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code class="language-$1">$2</code></pre>')
-        
-        // 行内代码
-        .replace(/`([^`]+)`/g, '<code>$1</code>')
-        
-        // 标题
-        .replace(/^###### (.+)$/gm, '<h6>$1</h6>')
-        .replace(/^##### (.+)$/gm, '<h5>$1</h5>')
-        .replace(/^#### (.+)$/gm, '<h4>$1</h4>')
-        .replace(/^### (.+)$/gm, '<h3>$1</h3>')
-        .replace(/^## (.+)$/gm, '<h2>$1</h2>')
-        .replace(/^# (.+)$/gm, '<h1>$1</h1>')
-        
-        // 粗体、斜体、删除线
-        .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
-        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*(.+?)\*/g, '<em>$1</em>')
-        .replace(/~~(.+?)~~/g, '<del>$1</del>')
-        
-        // 链接
-        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
-        
-        // 图片
-        .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">')
-        
-        // 引用块
-        .replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>')
-        
-        // 水平线
-        .replace(/^---$/gm, '<hr>')
-        .replace(/^\*\*\*$/gm, '<hr>')
-        
-        // 无序列表
-        .replace(/^[\-\*] (.+)$/gm, '<li>$1</li>')
-        
-        // 有序列表
-        .replace(/^\d+\. (.+)$/gm, '<li>$1</li>')
-        
-        // 任务列表
-        .replace(/^- \[ \] (.+)$/gm, '<li><input type="checkbox" disabled> $1</li>')
-        .replace(/^- \[x\] (.+)$/gm, '<li><input type="checkbox" checked disabled> $1</li>')
-        
-        // 段落
-        .replace(/\n\n/g, '</p><p>')
-        .replace(/^(.+)$/gm, (match) => {
-            if (match.startsWith('<h') || match.startsWith('<p') || 
-                match.startsWith('<li') || match.startsWith('<blo') ||
-                match.startsWith('<pre') || match.startsWith('<hr') ||
-                match.startsWith('<block')) {
-                return match;
-            }
-            return match;
-        });
-    
-    // 包裹在段落标签中
-    if (!html.startsWith('<')) {
-        html = '<p>' + html + '</p>';
+    try {
+        return marked.parse(text);
+    } catch (e) {
+        console.error('Markdown parsing error:', e);
+        return '<p>解析错误</p>';
     }
-    
-    // 修复连续引用块
-    html = html.replace(/<\/blockquote>\s*<blockquote>/g, '<br>');
-    
-    // 修复连续列表项
-    html = html.replace(/(<li>.*<\/li>)\s*(<li>)/g, '$1$2');
-    
-    // 包裹连续的 li 元素
-    html = html.replace(/(<li>.*?<\/li>)+/g, (match) => {
-        return '<ul>' + match + '</ul>';
-    });
-    
-    return html;
 }
 
 // ===== 更新预览 =====
@@ -121,6 +59,48 @@ function updatePreview() {
     preview.innerHTML = parseMarkdown(content);
     updateStatus();
 }
+
+// ===== 同步滚动：编辑器 -> 预览 =====
+function syncEditorToPreview() {
+    if (isPreviewScrolling || !previewVisible) return;
+    
+    const editorScrollRatio = editor.scrollTop / (editor.scrollHeight - editor.clientHeight);
+    const previewMaxScroll = preview.scrollHeight - previewPane.clientHeight;
+    
+    if (previewMaxScroll > 0) {
+        preview.scrollTop = editorScrollRatio * previewMaxScroll;
+    }
+}
+
+// ===== 同步滚动：预览 -> 编辑器 =====
+function syncPreviewToEditor() {
+    if (isEditorScrolling || !previewVisible) return;
+    
+    const previewScrollRatio = preview.scrollTop / (preview.scrollHeight - previewPane.clientHeight);
+    const editorMaxScroll = editor.scrollHeight - editor.clientHeight;
+    
+    if (editorMaxScroll > 0) {
+        editor.scrollTop = previewScrollRatio * editorMaxScroll;
+    }
+}
+
+// 监听编辑器滚动
+editor.addEventListener('scroll', () => {
+    if (!isEditorScrolling) {
+        isEditorScrolling = true;
+        syncEditorToPreview();
+        setTimeout(() => { isEditorScrolling = false; }, 50);
+    }
+});
+
+// 监听预览滚动
+preview.addEventListener('scroll', () => {
+    if (!isPreviewScrolling) {
+        isPreviewScrolling = true;
+        syncPreviewToEditor();
+        setTimeout(() => { isPreviewScrolling = false; }, 50);
+    }
+});
 
 // ===== 更新状态栏 =====
 function updateStatus() {

@@ -1,38 +1,30 @@
 # Session Plan
 
 **Date**: 2026-02-19
-**Feature**: 基础编辑器界面 - 创建主窗口、菜单栏和核心文本编辑区域，支持基本的文本输入和光标操作
+**Feature**: Markdown 实时预览 - 实现实时渲染 Markdown 内容，支持标题、列表、链接、图片、代码块等常用语法
 
 ## Understanding
-This is the foundational feature for the MarkXbook Markdown editor. It establishes the core Electron application structure with:
-- Main process for window management
-- Renderer process for the UI
-- Application menu bar
-- Basic text editing capability
-- Window controls (minimize, maximize, close)
+Feature #1 已经包含了一些基础功能：
+- 预览面板 (已实现)
+- 简单的 Markdown 解析器 (已实现)
+- 输入时实时更新预览 (已实现)
+- 基本的 CSS 样式 (已实现部分)
+
+需要增强的功能：
+1. 集成 marked.js 库替换简单解析器
+2. 实现编辑器与预览的同步滚动
+3. 改进 CSS 样式
 
 ## Approach
-- Use Electron with a simple, maintainable structure
-- No build tools (webpack/vite) initially - keep it simple
-- Use standard HTML/CSS/JS for the renderer
-- Single window model with split-pane editor/preview layout ready for future features
+- 使用 marked.js 库进行更完整的 Markdown 解析
+- 实现双向同步滚动
+- 优化预览区域的 CSS 样式
 
 ## Steps
-1. [x] Check existing project structure
-2. [ ] Initialize npm project and install electron
-3. [ ] Create main.js (main process with window creation)
-4. [ ] Create preload.js (secure bridge)
-5. [ ] Create index.html (editor UI structure)
-6. [ ] Create renderer.js (editor logic)
-7. [ ] Create styles.css (basic styling)
-8. [ ] Test the application runs correctly
-9. [ ] Mark feature as complete
-
-## Considerations
-- Keep the structure simple for TDD approach
-- Use IPC for any main-renderer communication
-- Ensure the editor is responsive and functional
-
-## Risks
-- Electron version compatibility - will use stable version
-- Platform-specific issues on Windows - will test basic functionality
+1. [x] 检查现有代码
+2. [ ] 安装 marked.js 库
+3. [ ] 修改 renderer.js 使用 marked.js
+4. [ ] 实现同步滚动功能
+5. [ ] 改进 CSS 样式
+6. [ ] 测试功能
+7. [ ] 标记 feature 完成
