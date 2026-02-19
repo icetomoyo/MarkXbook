@@ -12,7 +12,7 @@
 - **Core Functionality**: A feature-rich Markdown editor with live preview, file operations, and export capabilities
 
 ### Features Planned (8 total)
-1. 基础编辑器界面 - Basic editor UI with menu and text editing
+1. ~~基础编辑器界面~~ - Basic editor UI with menu and text editing ✅
 2. Markdown 实时预览 - Live Markdown preview with syntax rendering
 3. 文件操作功能 - File operations (new, open, save, save as)
 4. 格式化工具栏 - Formatting toolbar
@@ -22,7 +22,7 @@
 8. 代码语法高亮 - Code syntax highlighting
 
 ### Next Steps
-- [ ] 实现 Feature #1: 基础编辑器界面
+- [ ] 实现 Feature #2: Markdown 实时预览
 
 ### Development Guidelines
 - Each feature follows TDD pattern: Write test first → Implement → Refactor
