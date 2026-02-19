@@ -9,7 +9,7 @@
         "4. 创建基本的文本编辑区域 (textarea)",
         "5. 添加基本的窗口管理功能（最小化、最大化、关闭）"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "description": "Markdown 实时预览 - 实现实时渲染 Markdown 内容，支持标题、列表、链接、图片、代码块等常用语法",

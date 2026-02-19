@@ -1,0 +1,411 @@
+/* ===== CSS 变量定义 ===== */
+:root {
+    /* 亮色主题 */
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f5;
+    --bg-tertiary: #e8e8e8;
+    --text-primary: #333333;
+    --text-secondary: #666666;
+    --text-muted: #999999;
+    --border-color: #ddd;
+    --accent-color: #2196F3;
+    --accent-hover: #1976D2;
+    --toolbar-bg: #fafafa;
+    --tab-active-bg: #ffffff;
+    --tab-inactive-bg: #f0f0f0;
+    --scrollbar-thumb: #c1c1c1;
+    --scrollbar-track: #f1f1f1;
+    --preview-bg: #fafafa;
+    --code-bg: #f4f4f4;
+    --blockquote-border: #ddd;
+    --link-color: #2196F3;
+}
+
+/* 暗色主题 */
+[data-theme="dark"] {
+    --bg-primary: #1e1e1e;
+    --bg-secondary: #252526;
+    --bg-tertiary: #333333;
+    --text-primary: #d4d4d4;
+    --text-secondary: #a0a0a0;
+    --text-muted: #6e6e6e;
+    --border-color: #3c3c3c;
+    --accent-color: #569cd6;
+    --accent-hover: #4a8cc2;
+    --toolbar-bg: #2d2d2d;
+    --tab-active-bg: #1e1e1e;
+    --tab-inactive-bg: #252526;
+    --scrollbar-thumb: #4a4a4a;
+    --scrollbar-track: #2a2a2a;
+    --preview-bg: #1e1e1e;
+    --code-bg: #2d2d2d;
+    --blockquote-border: #555;
+    --link-color: #569cd6;
+}
+
+/* ===== 全局样式 ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    font-size: 14px;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+}
+
+/* ===== 应用容器 ===== */
+#app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* ===== 标签栏 ===== */
+.tab-bar {
+    display: flex;
+    align-items: center;
+    background-color: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border-color);
+    height: 36px;
+    padding: 0 8px;
+    -webkit-app-region: drag;
+}
+
+.tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background-color: var(--tab-inactive-bg);
+    border-radius: 4px 4px 0 0;
+    cursor: pointer;
+    max-width: 200px;
+    margin-right: 2px;
+    -webkit-app-region: no-drag;
+}
+
+.tab.active {
+    background-color: var(--tab-active-bg);
+    border-bottom: 2px solid var(--accent-color);
+}
+
+.tab-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 150px;
+    font-size: 13px;
+}
+
+.tab-close {
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.tab-close:hover {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.tab-add {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 18px;
+    cursor: pointer;
+    border-radius: 4px;
+    -webkit-app-region: no-drag;
+}
+
+.tab-add:hover {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+/* ===== 工具栏 ===== */
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px;
+    background-color: var(--toolbar-bg);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.toolbar-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+
+.toolbar-btn:hover {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.toolbar-btn:active {
+    background-color: var(--border-color);
+}
+
+.toolbar-divider {
+    width: 1px;
+    height: 24px;
+    background-color: var(--border-color);
+    margin: 0 4px;
+}
+
+/* ===== 编辑器容器 ===== */
+.editor-container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+.editor-pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 300px;
+    border-right: 1px solid var(--border-color);
+}
+
+#editor {
+    flex: 1;
+    width: 100%;
+    padding: 16px;
+    border: none;
+    outline: none;
+    resize: none;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+}
+
+#editor::placeholder {
+    color: var(--text-muted);
+}
+
+/* ===== 预览区域 ===== */
+.preview-pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 300px;
+    background-color: var(--preview-bg);
+    overflow: hidden;
+}
+
+#preview {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    color: var(--text-primary);
+}
+
+/* 隐藏预览时的样式 */
+.preview-hidden .preview-pane {
+    display: none;
+}
+
+.preview-hidden .editor-pane {
+    border-right: none;
+}
+
+/* Markdown 预览样式 */
+.markdown-body {
+    line-height: 1.6;
+}
+
+.markdown-body h1 {
+    font-size: 2em;
+    margin: 0.67em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.markdown-body h2 {
+    font-size: 1.5em;
+    margin: 0.83em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.markdown-body h3 {
+    font-size: 1.25em;
+    margin: 1em 0;
+}
+
+.markdown-body h4, .markdown-body h5, .markdown-body h6 {
+    margin: 1em 0;
+}
+
+.markdown-body p {
+    margin: 1em 0;
+}
+
+.markdown-body a {
+    color: var(--link-color);
+    text-decoration: none;
+}
+
+.markdown-body a:hover {
+    text-decoration: underline;
+}
+
+.markdown-body code {
+    background-color: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 0.9em;
+}
+
+.markdown-body pre {
+    background-color: var(--code-bg);
+    padding: 16px;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 1em 0;
+}
+
+.markdown-body pre code {
+    background: none;
+    padding: 0;
+}
+
+.markdown-body blockquote {
+    border-left: 4px solid var(--blockquote-border);
+    padding-left: 16px;
+    margin: 1em 0;
+    color: var(--text-secondary);
+}
+
+.markdown-body ul, .markdown-body ol {
+    padding-left: 2em;
+    margin: 1em 0;
+}
+
+.markdown-body li {
+    margin: 0.25em 0;
+}
+
+.markdown-body hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 1em 0;
+}
+
+.markdown-body table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1em 0;
+}
+
+.markdown-body th, .markdown-body td {
+    border: 1px solid var(--border-color);
+    padding: 8px 12px;
+    text-align: left;
+}
+
+.markdown-body th {
+    background-color: var(--bg-secondary);
+}
+
+.markdown-body img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* ===== 状态栏 ===== */
+.status-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 4px 12px;
+    background-color: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* ===== 滚动条样式 ===== */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background-color: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 5px;
+    border: 2px solid var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-muted);
+}
+
+/* ===== 窗口控件 ===== */
+.window-controls {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+    -webkit-app-region: no-drag;
+}
+
+.window-btn {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+}
+
+.window-btn.close {
+    background-color: #ff5f56;
+}
+
+.window-btn.minimize {
+    background-color: #ffbd2e;
+}
+
+.window-btn.maximize {
+    background-color: #27c93f;
+}
