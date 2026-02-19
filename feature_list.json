@@ -42,7 +42,7 @@
         "4. 添加按钮：H1-H6 标题",
         "5. 添加按钮：链接、图片、代码块、列表"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "description": "多标签页支持 - 支持同时打开多个 Markdown 文件，通过标签页切换",
@@ -53,7 +53,7 @@
         "4. 实现标签页关闭功能",
         "5. 处理标签页状态管理（未保存标记）"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "description": "主题切换功能 - 支持亮色和暗色主题切换，改善编辑体验",
@@ -64,7 +64,7 @@
         "4. 应用主题到编辑器、预览区、工具栏",
         "5. 确保语法高亮适配不同主题"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "description": "导出功能 - 支持将 Markdown 导出为 HTML 和 PDF 格式",

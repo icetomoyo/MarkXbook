@@ -340,6 +340,15 @@ toolbar.addEventListener('click', (e) => {
         case 'h3':
             insertLinePrefix('### ');
             break;
+        case 'h4':
+            insertLinePrefix('#### ');
+            break;
+        case 'h5':
+            insertLinePrefix('##### ');
+            break;
+        case 'h6':
+            insertLinePrefix('###### ');
+            break;
         case 'link':
             insertFormat('[', '](url)');
             break;
@@ -534,6 +543,18 @@ document.addEventListener('keydown', async (e) => {
                 renderTabs();
             }
         }
+    }
+    
+    // Ctrl+B - 粗体
+    if (e.ctrlKey && e.key === 'b') {
+        e.preventDefault();
+        insertFormat('**', '**');
+    }
+    
+    // Ctrl+I - 斜体
+    if (e.ctrlKey && e.key === 'i') {
+        e.preventDefault();
+        insertFormat('*', '*');
     }
 });
 
