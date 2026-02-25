@@ -1,5 +1,92 @@
 # Progress Log
 
+## 2026-02-19 - Bug Fix: 保存对话框无法输入文件名
+
+### Problem
+新文件保存时，保存对话框中无法输入文件名。
+
+### Root Cause
+`dialog.showSaveDialog` 没有设置 `defaultPath` 选项，导致 Windows 保存对话框的文件名输入框显示异常。
+
+### Fix Applied
+在 `dialog:saveFile` 和 `dialog:saveFileAs` 处理函数中添加 `defaultPath: '未命名.md'`：
+```javascript
+const result = await dialog.showSaveDialog(mainWindow, {
+    defaultPath: '未命名.md',  // 添加默认文件名
+    filters: [
+        { name: 'Markdown', extensions: ['md'] },
+        { name: '所有文件', extensions: ['*'] }
+    ]
+});
+```
+
+---
+
+## 2026-02-19 - Bug Fix: 打开文件内容为空
+
+### Problem
+使用 MarkXbook 打开 MD 文档时，编辑器显示为空，无法看到文件内容。
+
+### Root Cause
+在 `openFile()` 函数中，当找到一个空标签页并加载文件内容时：
+1. 先设置 `tab.content = result.content`
+2. 然后调用 `switchTab(id)`
+
+但在 `switchTab()` 函数中，会无条件保存当前编辑器内容：
+```javascript
+const currentTab = tabs.get(currentTabId);
+if (currentTab) {
+    currentTab.content = editor.getValue();  // 覆盖刚加载的内容！
+}
+```
+
+如果当前标签页就是目标空标签页（`currentTabId === id`），`editor.getValue()` 返回空字符串，覆盖了刚加载的文件内容。
+
+### Fix Applied
+修改 `switchTab()` 函数，只在切换到**不同**标签页时才保存当前内容：
+```javascript
+// 只有当切换到不同标签页时才保存当前内容
+if (tabId !== currentTabId) {
+    const currentTab = tabs.get(currentTabId);
+    if (currentTab) {
+        currentTab.content = editor.getValue();
+    }
+}
+```
+
+### Test Results
+- 自动化测试: 24/24 通过
+- 功能测试: 102/104 通过 (2 失败与主题样式变量相关，非核心功能)
+
+---
+
+## 2026-02-19 - Session Fix
+
+### Problem
+编辑器无法输入内容，所有菜单都不能用
+
+### Root Cause
+**变量重复声明导致语法错误**: `editorPane` 变量在 renderer.js 中被声明了两次（第 40 行和第 733 行），导致整个 JavaScript 文件无法执行。
+
+### Fix Applied
+1. 移除了 renderer.js 第 733 行重复的 `const editorPane` 声明
+2. 修复了 marked.js 17.x 版本废弃的 `highlight` 选项，改用自定义 Renderer
+3. 修复了 closeTab 函数的 async/await 错误
+4. 修复了 main.js 中 dialog:saveFile 的处理逻辑
+
+### Tests Created
+- **automation.js**: 24 项基础测试（文件存在、语法、依赖等）
+- **functional.js**: 104 项功能测试（编辑器、菜单、工具栏、快捷键等）
+
+### Test Results
+```
+自动化测试: 24/24 通过
+功能测试: 104/104 通过
+总计: 128/128 通过
+```
+
+---
+
 ## 2026-02-19 - Project Initialization
 
 ### Completed

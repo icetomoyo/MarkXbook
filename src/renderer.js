@@ -7,24 +7,31 @@
 // 配置 marked 选项
 marked.setOptions({
     gfm: true,  // GitHub 风格 Markdown
-    breaks: true,  // 允许换行
-    highlight: function(code, lang) {
-        // 使用 highlight.js 进行代码高亮
-        if (lang && hljs.getLanguage(lang)) {
-            try {
-                return hljs.highlight(code, { language: lang }).value;
-            } catch (e) {
-                console.error('Highlight error:', e);
-            }
-        }
-        // 如果没有指定语言或无法识别，尝试自动检测
+    breaks: true  // 允许换行
+});
+
+// 自定义渲染器来处理代码高亮
+const renderer = new marked.Renderer();
+renderer.code = function(code, language) {
+    // 使用 highlight.js 进行代码高亮
+    if (language && hljs.getLanguage(language)) {
         try {
-            return hljs.highlightAuto(code).value;
+            const highlighted = hljs.highlight(code, { language: language }).value;
+            return `<pre><code class="hljs language-${language}">${highlighted}</code></pre>`;
         } catch (e) {
-            return code;
+            console.error('Highlight error:', e);
         }
     }
-});
+    // 如果没有指定语言或无法识别，使用自动检测
+    try {
+        const highlighted = hljs.highlightAuto(code).value;
+        return `<pre><code class="hljs">${highlighted}</code></pre>`;
+    } catch (e) {
+        return `<pre><code>${code}</code></pre>`;
+    }
+};
+
+marked.use({ renderer: renderer });
 
 // DOM 元素
 const editorElement = document.getElementById('editor');
@@ -188,7 +195,22 @@ async function openFile() {
 function parseMarkdown(text) {
     if (!text) return '';
     try {
-        return marked.parse(text);
+        // 预处理：将 - [ ] 转换为临时标记
+        // 只有 - [ ] 后有空格的内容才转换
+        let processed = text.replace(/^(\s*)-\s+\[\s*\]\s+$/gm, '$1- [TASK_EMPTY]');
+        let processed2 = processed.replace(/^(\s*)-\s+\[[ xX]\]\s+$/gm, '$1- [TASK_CHECKED]');
+        
+        let html = marked.parse(processed2);
+        
+        // 后处理：修复任务列表样式
+        // 1. 转换空的 [TASK_EMPTY] 或 [TASK_CHECKED] 为 checkbox
+        html = html.replace(/<li>\[TASK_EMPTY\]<\/li>/g, '<li class="task-list-item"><input type="checkbox" disabled=""> </li>');
+        html = html.replace(/<li>\[TASK_CHECKED\]<\/li>/g, '<li class="task-list-item"><input type="checkbox" checked disabled=""> </li>');
+        
+        // 2. 修复有内容的任务列表项 (marked 已识别为 checkbox 的情况)
+        html = html.replace(/<li>(<input[^>]*>) ([^<]+)<\/li>/g, '<li class="task-list-item">$1 $2</li>');
+        
+        return html;
     } catch (e) {
         console.error('Markdown parsing error:', e);
         return '<p>解析错误</p>';
@@ -199,6 +221,20 @@ function parseMarkdown(text) {
 function updatePreview() {
     const content = editor.getValue();
     preview.innerHTML = parseMarkdown(content);
+    
+    // 为任务列表添加类名，便于样式控制
+    const taskLists = preview.querySelectorAll('ul li input[type="checkbox"]');
+    taskLists.forEach(checkbox => {
+        const li = checkbox.closest('li');
+        if (li) {
+            li.classList.add('task-list-item');
+        }
+        const ul = li?.parentElement;
+        if (ul && ul.tagName === 'UL') {
+            ul.classList.add('task-list');
+        }
+    });
+    
     updateStatus();
 }
 
@@ -272,10 +308,12 @@ function createNewTab() {
 }
 
 function switchTab(tabId) {
-    // 保存当前标签页内容
-    const currentTab = tabs.get(currentTabId);
-    if (currentTab) {
-        currentTab.content = editor.getValue();
+    // 只有当切换到不同标签页时才保存当前内容
+    if (tabId !== currentTabId) {
+        const currentTab = tabs.get(currentTabId);
+        if (currentTab) {
+            currentTab.content = editor.getValue();
+        }
     }
     
     // 切换到新标签页
@@ -291,22 +329,25 @@ function switchTab(tabId) {
     renderTabs();
 }
 
-function closeTab(tabId) {
+async function closeTab(tabId) {
     const tab = tabs.get(tabId);
     
     // 检查是否有未保存的更改
     if (tab && tab.isModified) {
         const fileName = tab.filePath ? tab.filePath.split(/[\\/]/).pop() : '未命名';
+        
+        // 使用同步 confirm 对话框
         const confirmed = confirm(`是否保存对 "${fileName}" 的更改?`);
         if (confirmed) {
+            // 保存文件
             if (tab.filePath) {
-                window.electronAPI.saveFile(tab.content);
+                await window.electronAPI.saveFile(tab.content);
             } else {
-                const result = window.electronAPI.saveFileAs(tab.content);
+                const result = await window.electronAPI.saveFileAs(tab.content);
                 if (result && result.success) {
                     tab.filePath = result.filePath;
                 } else {
-                    return;
+                    // 用户取消了保存，继续关闭
                 }
             }
         }
@@ -686,6 +727,45 @@ document.addEventListener('keydown', async (e) => {
                 setTimeout(() => { printWindow.close(); }, 1000);
             };
         }
+    }
+});
+
+// ===== 分隔栏拖动 =====
+const resizer = document.getElementById('resizer');
+
+let isResizing = false;
+
+resizer.addEventListener('mousedown', (e) => {
+    isResizing = true;
+    resizer.classList.add('active');
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+    if (!isResizing) return;
+    
+    const containerRect = editorContainer.getBoundingClientRect();
+    const newWidth = e.clientX - containerRect.left;
+    const containerWidth = containerRect.width;
+    
+    // 限制最小和最大宽度
+    const minWidth = 200;
+    const maxWidth = containerWidth - 200;
+    
+    if (newWidth >= minWidth && newWidth <= maxWidth) {
+        editorPane.style.flex = 'none';
+        editorPane.style.width = newWidth + 'px';
+        previewPane.style.flex = '1';
+    }
+});
+
+document.addEventListener('mouseup', () => {
+    if (isResizing) {
+        isResizing = false;
+        resizer.classList.remove('active');
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
     }
 });
 

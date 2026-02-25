@@ -31,14 +31,28 @@ ipcMain.handle('dialog:saveFile', async (event, content) => {
         fs.writeFileSync(currentFilePath, content, 'utf-8');
         return { success: true, filePath: currentFilePath };
     } else {
-        // 如果没有当前文件路径，调用另存为
-        return await dialog.showSaveAs(mainWindow, content);
+        // 如果没有当前文件路径，调用另存为对话框
+        const result = await dialog.showSaveDialog(mainWindow, {
+            defaultPath: '未命名.md',
+            filters: [
+                { name: 'Markdown', extensions: ['md'] },
+                { name: '所有文件', extensions: ['*'] }
+            ]
+        });
+        
+        if (!result.canceled && result.filePath) {
+            fs.writeFileSync(result.filePath, content, 'utf-8');
+            currentFilePath = result.filePath;
+            return { success: true, filePath: result.filePath };
+        }
+        return { success: false };
     }
 });
 
 // 处理另存为
 ipcMain.handle('dialog:saveFileAs', async (event, content) => {
     const result = await dialog.showSaveDialog(mainWindow, {
+        defaultPath: '未命名.md',
         filters: [
             { name: 'Markdown', extensions: ['md'] },
             { name: '所有文件', extensions: ['*'] }

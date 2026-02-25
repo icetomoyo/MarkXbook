@@ -1,9 +1,9 @@
 /* ===== CSS 变量定义 ===== */
 :root {
-    /* 亮色主题 */
-    --bg-primary: #ffffff;
-    --bg-secondary: #f5f5f5;
-    --bg-tertiary: #e8e8e8;
+    /* 亮色主题 - 护眼豆沙绿 */
+    --bg-primary: #C7EDCC;
+    --bg-secondary: #e0f2e9;
+    --bg-tertiary: #d4edda;
     --text-primary: #333333;
     --text-secondary: #666666;
     --text-muted: #999999;
@@ -21,11 +21,11 @@
     --link-color: #2196F3;
 }
 
-/* 暗色主题 */
+/* 暗色主题 - 护眼深绿 */
 [data-theme="dark"] {
-    --bg-primary: #1e1e1e;
-    --bg-secondary: #252526;
-    --bg-tertiary: #333333;
+    --bg-primary: #2d3b2d;
+    --bg-secondary: #3a4a3a;
+    --bg-tertiary: #4a5a4a;
     --text-primary: #d4d4d4;
     --text-secondary: #a0a0a0;
     --text-muted: #6e6e6e;
@@ -78,6 +78,17 @@ body {
     height: 36px;
     padding: 0 8px;
     -webkit-app-region: drag;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.tab-bar::-webkit-scrollbar {
+    height: 4px;
+}
+
+.tab-bar::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 2px;
 }
 
 .tab {
@@ -193,6 +204,7 @@ body {
     flex-direction: column;
     min-width: 300px;
     border-right: 1px solid var(--border-color);
+    overflow: hidden;
 }
 
 #editor {
@@ -207,6 +219,7 @@ body {
     line-height: 1.6;
     color: var(--text-primary);
     background-color: var(--bg-primary);
+    overflow: auto;
 }
 
 #editor::placeholder {
@@ -228,6 +241,21 @@ body {
     padding: 16px;
     overflow-y: auto;
     color: var(--text-primary);
+}
+
+/* ===== 分隔栏 ===== */
+.resizer {
+    width: 4px;
+    background: transparent;
+    cursor: col-resize;
+    position: relative;
+    z-index: 10;
+}
+
+.resizer:hover,
+.resizer.active {
+    background: var(--accent-color);
+    opacity: 0.5;
 }
 
 /* 隐藏预览时的样式 */
@@ -315,6 +343,33 @@ body {
 
 .markdown-body li {
     margin: 0.25em 0;
+}
+
+/* 任务列表样式 - 使用类名选择器 */
+.markdown-body ul.task-list {
+    list-style-type: none;
+    padding-left: 0;
+}
+
+.markdown-body li.task-list-item {
+    list-style-type: none;
+    margin-left: 0;
+    padding-left: 0;
+}
+
+.markdown-body li.task-list-item input[type="checkbox"] {
+    margin-right: 0.5em;
+    vertical-align: middle;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent-color);
+    cursor: pointer;
+}
+
+/* 已完成任务添加删除线效果 */
+.markdown-body li.task-list-item input[type="checkbox"]:checked + * {
+    text-decoration: line-through;
+    opacity: 0.7;
 }
 
 .markdown-body hr {
@@ -447,9 +502,9 @@ body {
     color: white;
 }
 
-/* 暗色主题下的 CodeMirror */
+/* 暗色主题下的 CodeMirror - 护眼深绿 */
 [data-theme="dark"] .CodeMirror {
-    background-color: #1e1e1e;
+    background-color: #2d3b2d;
 }
 
 [data-theme="dark"] .CodeMirror-gutters {
@@ -490,4 +545,82 @@ body {
 
 .window-btn.maximize {
     background-color: #27c93f;
+}
+
+/* ===== 自定义确认对话框 ===== */
+.confirm-dialog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10000;
+}
+
+.confirm-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.confirm-box {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--bg-primary);
+    padding: 20px 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    min-width: 300px;
+}
+
+.confirm-box p {
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+.confirm-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.confirm-buttons button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.confirm-buttons .btn-save {
+    background: var(--accent-color);
+    color: white;
+}
+
+.confirm-buttons .btn-save:hover {
+    background: var(--accent-hover);
+}
+
+.confirm-buttons .btn-not-save {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.confirm-buttons .btn-not-save:hover {
+    background: var(--border-color);
+}
+
+.confirm-buttons .btn-cancel {
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+.confirm-buttons .btn-cancel:hover {
+    color: var(--text-primary);
 }
