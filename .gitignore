@@ -40,8 +40,16 @@ tmp/
 temp/
 *.tmp
 
-# Electron
-# None specific
+# Electron build/temp files
+temp_electron/
+temp_extract/
+locales/
+resources/default_app.asar
+electron.zip
+
+# Output/log files
+out.txt
+err.txt
 
 # Windows
 *.exe
