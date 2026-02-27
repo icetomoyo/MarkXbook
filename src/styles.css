@@ -1,46 +1,46 @@
 /* ===== CSS 变量定义 ===== */
 :root {
-    /* 亮色主题 - 护眼豆沙绿 */
-    --bg-primary: #C7EDCC;
-    --bg-secondary: #e0f2e9;
-    --bg-tertiary: #d4edda;
-    --text-primary: #333333;
-    --text-secondary: #666666;
-    --text-muted: #999999;
-    --border-color: #ddd;
-    --accent-color: #2196F3;
-    --accent-hover: #1976D2;
-    --toolbar-bg: #fafafa;
-    --tab-active-bg: #ffffff;
-    --tab-inactive-bg: #f0f0f0;
-    --scrollbar-thumb: #c1c1c1;
-    --scrollbar-track: #f1f1f1;
-    --preview-bg: #fafafa;
-    --code-bg: #f4f4f4;
-    --blockquote-border: #ddd;
-    --link-color: #2196F3;
+    /* 亮色主题 - 柔和暖黄护眼 */
+    --bg-primary: #FAF8F0;
+    --bg-secondary: #F0EDE0;
+    --bg-tertiary: #E8E5D8;
+    --text-primary: #4A4A48;
+    --text-secondary: #6B6B68;
+    --text-muted: #9A9A96;
+    --border-color: #D8D5C8;
+    --accent-color: #6B8B6B;
+    --accent-hover: #557055;
+    --toolbar-bg: #F0EDE0;
+    --tab-active-bg: #FFFFF8;
+    --tab-inactive-bg: #E8E5D8;
+    --scrollbar-thumb: #C8C5B8;
+    --scrollbar-track: #F5F3E8;
+    --preview-bg: #FAFAF0;
+    --code-bg: #F0EDE0;
+    --blockquote-border: #C8C5B8;
+    --link-color: #5D7A5D;
 }
 
-/* 暗色主题 - 护眼深绿 */
+/* 暗色主题 - 柔和深墨绿护眼 */
 [data-theme="dark"] {
-    --bg-primary: #2d3b2d;
-    --bg-secondary: #3a4a3a;
-    --bg-tertiary: #4a5a4a;
-    --text-primary: #d4d4d4;
-    --text-secondary: #a0a0a0;
-    --text-muted: #6e6e6e;
-    --border-color: #3c3c3c;
-    --accent-color: #569cd6;
-    --accent-hover: #4a8cc2;
-    --toolbar-bg: #2d2d2d;
-    --tab-active-bg: #1e1e1e;
-    --tab-inactive-bg: #252526;
-    --scrollbar-thumb: #4a4a4a;
-    --scrollbar-track: #2a2a2a;
-    --preview-bg: #1e1e1e;
-    --code-bg: #2d2d2d;
-    --blockquote-border: #555;
-    --link-color: #569cd6;
+    --bg-primary: #1E2520;
+    --bg-secondary: #252E28;
+    --bg-tertiary: #2D3832;
+    --text-primary: #D4D8D2;
+    --text-secondary: #A0A5A0;
+    --text-muted: #6E7570;
+    --border-color: #3A443E;
+    --accent-color: #7BA37B;
+    --accent-hover: #8FB88F;
+    --toolbar-bg: #252E28;
+    --tab-active-bg: #1E2520;
+    --tab-inactive-bg: #2D3832;
+    --scrollbar-thumb: #4A5550;
+    --scrollbar-track: #1A201C;
+    --preview-bg: #1E2520;
+    --code-bg: #252E28;
+    --blockquote-border: #4A5550;
+    --link-color: #7BA37B;
 }
 
 /* ===== 全局样式 ===== */
@@ -502,21 +502,21 @@ body {
     color: white;
 }
 
-/* 暗色主题下的 CodeMirror - 护眼深绿 */
+/* 暗色主题下的 CodeMirror - 柔和深墨绿 */
 [data-theme="dark"] .CodeMirror {
-    background-color: #2d3b2d;
+    background-color: #1E2520;
 }
 
 [data-theme="dark"] .CodeMirror-gutters {
-    background-color: #252526;
+    background-color: #252E28;
 }
 
 [data-theme="dark"] .CodeMirror-linenumber {
-    color: #6e6e6e;
+    color: #6E7570;
 }
 
 [data-theme="dark"] .CodeMirror-activeline-background {
-    background-color: #2d2d2d;
+    background-color: #252E28;
 }
 
 /* ===== 窗口控件 ===== */
